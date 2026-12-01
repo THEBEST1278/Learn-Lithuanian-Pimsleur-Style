@@ -27,7 +27,7 @@ You only listen and speak. There is nothing to read and nothing to write.
 ## The website
 
 The lessons can be played on a website made for this course: **https://thebest1278.github.io/Learn-Lithuanian-Pimsleur-Style/**
-(once GitHub Pages is switched on: see below). It plays the same MP3 files, and keeps to the rules in [How to study](#how-to-study):
+It plays the same MP3 files, and keeps to the rules in [How to study](#how-to-study):
 
 - **Today** tells you which lesson to do: one new lesson a day; the same lesson again if you got less than about 80 %
   right (it asks at the end of each lesson); and your last lesson again after a few days off.
@@ -43,9 +43,10 @@ The lessons can be played on a website made for this course: **https://thebest12
 
 There are still no transcripts: the site only plays the audio.
 
-**Switching it on (once):** repository **Settings › Pages**, *Build and deployment*: **Deploy from a branch**, branch
-`main`, folder **`/docs`**, Save. The site is in `docs/`, and it streams the audio from this repository's files, because
-GitHub Pages can't publish 5 GB of audio itself. After adding or changing lessons, run `python tools/make_lessons.py`.
+**How it's published:** GitHub Pages, from branch `main`. The app itself is in `docs/`; it streams the audio straight from
+this repository's MP3 files (raw.githubusercontent.com), which works however Pages is set. Pages can publish either the root
+folder or `/docs`: with the root, the `index.html` and `404.html` at the top send visitors and personal links on to
+`docs/`, so both work. After adding or changing lessons, run `python tools/make_lessons.py`.
 
 ---
 
