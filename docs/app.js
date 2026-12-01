@@ -15,8 +15,8 @@
   const AUDIO_BASE = LOCAL ? '../' : REPO_RAW;
   const audioUrl = id => `${AUDIO_BASE}Lesson_${id}.mp3`;
   // Sync between devices: a Cloudflare Worker (worker/ in the Hebrew and Portuguese courses' code).
-  // Off ('') until the worker in worker/ is deployed: then put its address here (see README).
-  const SYNC_URL = LOCAL ? '' : '';
+  // Sync between devices: the Cloudflare Worker in worker/ (deployed as learn-lithuanian-sync).
+  const SYNC_URL = LOCAL ? '' : 'https://learn-lithuanian-sync.businessempire767.workers.dev';
   const AUDIO_CACHE = 'learn-lithuanian-audio-v1';
 
   // ---------- learners and storage ----------

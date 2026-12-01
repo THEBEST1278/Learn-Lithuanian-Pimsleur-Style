@@ -37,8 +37,9 @@ The lessons can be played on a website made for this course: **https://thebest12
   hours listened and each chapter.
 - **Offline**: save the next lessons to your phone and listen without a connection.
 - For women learners, it shows the feminine forms (see [A note for women learning](#a-note-for-women-learning)).
-- Progress is kept per learner on each device, with a backup file to move it. Sync between devices is ready in
-  `worker/` but not switched on yet.
+- **Sync between devices:** each learner gets a personal link (More › Sync). Open it on your phone and your laptop
+  and they share progress, live: the same lesson, the same place in it. There's also a backup file. The sync server
+  is the small Cloudflare Worker in `worker/`.
 
 There are still no transcripts: the site only plays the audio.
 
