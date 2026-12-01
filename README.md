@@ -12,6 +12,7 @@ You only listen and speak. There is nothing to read and nothing to write.
 
 ## Contents
 
+- [The website](#the-website)
 - [Where to start](#where-to-start)
 - [How to study](#how-to-study)
 - [The textbook](#the-textbook)
@@ -20,6 +21,30 @@ You only listen and speak. There is nothing to read and nothing to write.
 - [Questions](#questions)
 - [Disclaimer](#disclaimer)
 - [Licence](#licence)
+
+---
+
+## The website
+
+The lessons can be played on a website made for this course: **https://thebest1278.github.io/Learn-Lithuanian-Pimsleur-Style/**
+(once GitHub Pages is switched on: see below). It plays the same MP3 files, and keeps to the rules in [How to study](#how-to-study):
+
+- **Today** tells you which lesson to do: one new lesson a day; the same lesson again if you got less than about 80 %
+  right (it asks at the end of each lesson); and your last lesson again after a few days off.
+- **The player** remembers where you stopped, has ↺ 10 s and ↻ 10 s buttons for when a pause is too short, a speed
+  control, and works from a phone's lock screen.
+- **Lessons** lists all 238 in order, by chapter, with the practice lessons marked; **Progress** shows your streak,
+  hours listened and each chapter.
+- **Offline**: save the next lessons to your phone and listen without a connection.
+- For women learners, it shows the feminine forms (see [A note for women learning](#a-note-for-women-learning)).
+- Progress is kept per learner on each device, with a backup file to move it. Sync between devices is ready in
+  `worker/` but not switched on yet.
+
+There are still no transcripts: the site only plays the audio.
+
+**Switching it on (once):** repository **Settings › Pages**, *Build and deployment*: **Deploy from a branch**, branch
+`main`, folder **`/docs`**, Save. The site is in `docs/`, and it streams the audio from this repository's files, because
+GitHub Pages can't publish 5 GB of audio itself. After adding or changing lessons, run `python tools/make_lessons.py`.
 
 ---
 
