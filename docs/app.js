@@ -572,6 +572,16 @@
 
   // ---------- start ----------
   $('pSpeed').value = String(S().speed || 1);
+  // Someone who is already a learner on another device becomes that learner here by the name in their
+  // personal link; their progress then arrives from the sync server.
+  $('openLink').onclick = () => {
+    const raw = $('linkName').value.trim(), m = raw.match(/[?&]u=([^&#]+)/);
+    const name = (m ? m[1] : raw.replace(/[?#].*$/, '').replace(/\/+$/, '').replace(/^.*\//, '')).toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 30);
+    if (!name) return $('linkName').focus();
+    location.href = new URL(`?u=${encodeURIComponent(name)}`, location.href).href;
+  };
+  $('linkName').onkeydown = e => { if (e.key === 'Enter') $('openLink').click(); };
+  if (urlUser) $('haveLink').hidden = true;
   refreshSaved();
   if (profile && (Object.keys(store.items).length || ls.get(KEY(profile)))) {
     show(TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'today');

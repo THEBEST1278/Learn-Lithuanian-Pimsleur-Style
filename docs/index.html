@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Learn Lithuanian by Ear</title>
   <meta name="description" content="A free audio course in spoken Lithuanian, Pimsleur style: 238 lessons, from your first words to A1. Listen and speak, one lesson a day.">
-  <link rel="stylesheet" href="style.css?v=1">
+  <link rel="stylesheet" href="style.css?v=2">
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#006a44">
   <link rel="icon" type="image/png" href="icons/icon-192.png">
@@ -36,6 +36,14 @@
         </div>
         <label class="check"><input id="setupWoman" type="checkbox"> I'm a woman (the model answers are a man's; I'll show you the feminine forms)</label>
         <p class="muted small">No password needed. Your progress is saved on this device, and your personal link (More › Sync) brings it to your other devices.</p>
+        <details id="haveLink" class="small">
+          <summary>Already learning on another device?</summary>
+          <p>Type the name at the end of your personal link (it is under More › Sync, for example <i>ruta-k3f9</i>), or paste the whole link. Your progress comes with it.</p>
+          <div class="row">
+            <input id="linkName" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="200" placeholder="your-link-name" aria-label="The name in your personal link">
+            <button id="openLink">Open</button>
+          </div>
+        </details>
       </div>
     </section>
 
@@ -207,7 +215,7 @@
   </nav>
 
   <audio id="audio" preload="metadata"></audio>
-  <script src="lessons.js?v=1"></script>
-  <script src="app.js?v=1"></script>
+  <script src="lessons.js?v=2"></script>
+  <script src="app.js?v=2"></script>
 </body>
 </html>

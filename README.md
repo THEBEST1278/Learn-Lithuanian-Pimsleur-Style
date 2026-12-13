@@ -38,7 +38,7 @@ It plays the same MP3 files, and keeps to the rules in [How to study](#how-to-st
 - **Offline**: save the next lessons to your phone and listen without a connection.
 - For women learners, it shows the feminine forms (see [A note for women learning](#a-note-for-women-learning)).
 - **Sync between devices:** each learner gets a personal link (More › Sync). Open it on your phone and your laptop
-  and they share progress, live: the same lesson, the same place in it. There's also a backup file. The sync server
+  and they share progress, live: the same lesson, the same place in it. On a new device, the first screen also takes the name from your link (*Already learning on another device?*). There's also a backup file. The sync server
   is the small Cloudflare Worker in `worker/`.
 
 There are still no transcripts: the site only plays the audio.

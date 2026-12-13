@@ -1,7 +1,7 @@
 // Service worker: the app itself works offline (network first, so updates arrive). Lessons saved for
 // offline are kept by the page in their own cache (learn-lithuanian-audio-v1) and played from there.
-const SHELL = 'learn-lithuanian-shell-v1';
-const FILES = ['./', 'index.html', 'style.css?v=1', 'app.js?v=1', 'lessons.js?v=1', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
+const SHELL = 'learn-lithuanian-shell-v2';
+const FILES = ['./', 'index.html', 'style.css?v=2', 'app.js?v=2', 'lessons.js?v=2', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(SHELL).then(c => c.addAll(FILES.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
