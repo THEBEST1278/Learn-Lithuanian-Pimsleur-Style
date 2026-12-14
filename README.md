@@ -236,4 +236,6 @@ This course is an independent, non-commercial project.
 
 ## Licence
 
-See [`LICENSE`](LICENSE).
+The course (the lessons and this README): MIT, see [`LICENSE`](LICENSE).
+The website in `docs/` and `worker/` adapts parts of [Learn Thai by Ear](https://github.com/newhopelaw/learn-thai)
+and is under CC BY-SA 4.0, as that project is. See [`NOTICE`](NOTICE).
