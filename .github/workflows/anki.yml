@@ -1,0 +1,37 @@
+# Builds the Anki deck (tools/make_anki.py) and attaches it to the "anki" release, so its download link
+# (https://github.com/<owner>/<repo>/releases/download/anki/<deck>.apkg) always has the latest phrases
+# and recordings. Runs when the course or its audio changes, or by hand (Actions › Anki deck › Run).
+name: Anki deck
+on:
+  push:
+    branches: [main]
+    paths: ['app/**', 'audio/**', 'tools/anki-data.js', 'tools/make_anki.py', '.github/workflows/anki.yml']
+  # Native recordings come in through the Add recordings job, whose commits don't start other jobs.
+  workflow_run:
+    workflows: ['Add recordings']
+    types: [completed]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: anki
+  cancel-in-progress: true
+jobs:
+  deck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: pip install genanki
+      - run: python tools/make_anki.py
+      - name: Attach to the "anki" release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view anki >/dev/null 2>&1 || gh release create anki --title "Anki deck" --notes "The course as an Anki deck: download the .apkg below and open it with Anki. It is rebuilt whenever the course or its recordings change; importing a newer one updates your cards and keeps your progress."
+          gh release upload anki *.apkg --clobber

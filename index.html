@@ -1,0 +1,537 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Cache-Control" content="no-cache">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Learn Lithuanian by Ear</title>
+  <meta name="description" content="Free audio-first Lithuanian course: listen, recall out loud, train your ear for the sounds of Lithuanian, see how its words are built, and review with spaced repetition.">
+  <link rel="stylesheet" href="app/style.css?v=2">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#006a44">
+  <link rel="icon" type="image/png" href="app/icons/icon-192.png">
+  <link rel="apple-touch-icon" href="app/icons/apple-touch-icon.png">
+</head>
+<body>
+  <main>
+    <!-- First run -->
+    <section id="setup" class="view" hidden>
+      <header class="brand">
+        <h1>Learn Lithuanian by Ear</h1>
+        <p class="brand-he" lang="lt">Lietuvių kalba iš klausos</p>
+        <p class="muted">Listen. Recall out loud. Hear every sound. No reading needed.</p>
+      </header>
+      <div class="card">
+        <div id="existing" hidden>
+          <h2>Who's learning?</h2>
+          <div id="profileList" class="stack-buttons"></div>
+          <p class="divider-label">or add a new learner</p>
+        </div>
+        <label class="field">Your name
+          <input id="nameInput" type="text" autocomplete="given-name" maxlength="30">
+        </label>
+        <p>In Lithuanian a man and a woman describe themselves differently: a man says <span lang="lt">aš pavargęs</span>, I'm tired, and <span lang="lt">aš mokytojas</span>, I'm a teacher; a woman says <span lang="lt">aš pavargusi</span> and <span lang="lt">aš mokytoja</span>. Pick the voice you want to answer with, Jonas's or Rūta's, and you learn the forms for it. You hear both either way. A bonus: Lithuanian is one of the oldest-sounding languages alive, and under the endings you will meet old friends: <span lang="lt">sūnus</span>, a son, <span lang="lt">naktis</span>, a night, <span lang="lt">trys</span>, three.</p>
+        <fieldset class="field partner" hidden>
+          <legend>Who will you mostly talk to?</legend>
+          <label class="check"><input type="radio" name="partner" value="male" checked> A man (also the form for a group or someone you don't know)</label>
+          <label class="check"><input type="radio" name="partner" value="female"> A woman</label>
+        </fieldset>
+        <p>Which voice should give your answers?</p>
+        <div class="row">
+          <button class="big" data-gender="male">Jonas (a man's voice)</button>
+          <button class="big" data-gender="female">Rūta (a woman's voice)</button>
+        </div>
+        <p class="muted small">No password needed. Your name is just for greetings; your progress is saved automatically.</p>
+        <details id="haveLink" class="small">
+          <summary>Already learning on another device?</summary>
+          <p>Type the name at the end of your personal link (it is under More › Offline &amp; sync › Your link, for example <i>dana-k3f9</i>), or paste the whole link. Your progress comes with it.</p>
+          <div class="row">
+            <input id="linkName" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="200" placeholder="your-link-name" aria-label="The name in your personal link">
+            <button id="openLink">Open</button>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- Words: audio flashcards with spaced repetition -->
+    <section id="words" class="view" hidden>
+      <nav class="seg" role="tablist" aria-label="Words">
+        <button role="tab" data-pane="learn">Learn</button>
+        <button role="tab" data-pane="roots">Families</button>
+        <button role="tab" data-pane="progress">Progress</button>
+      </nav>
+      <div class="pane" data-pane="roots" role="tabpanel" hidden>
+        <p class="eyebrow">Words · how words are built</p>
+        <h1 class="next-title">Word families</h1>
+        <p class="small">Lithuanian builds words from a root and pieces around it. <span lang="lt">Diena</span> is a day: <span lang="lt">šiandien</span>, this day, is today, and <span lang="lt">pirmadienis</span>, first-day, is Monday. <span lang="lt">Eiti</span> is to go: <span lang="lt">išėjimas</span>, a going out, is an exit. <span lang="lt">Ligonis</span> is a sick person, and a <span lang="lt">ligoninė</span>, a place for them, is a hospital. Learn the root and you can guess the word. Tap a word to hear it. A word that belongs to a family also shows it when you tap it in the follow-along text.</p>
+        <div id="rootList" class="root-list"></div>
+      </div>
+      <div class="pane" data-pane="learn" role="tabpanel">
+        <p class="eyebrow"><button id="whoName" class="link who" title="Switch learner" aria-label="Switch learner"></button> · <span id="statStreak">0</span>-day streak</p>
+        <h1 class="next-title" id="nextUp"></h1>
+        <div class="stats">
+          <div><b id="statDue">0</b><span>reviews due</span></div>
+          <div><b id="statNew">0</b><span>new words</span></div>
+          <div><b id="statLearned">0</b><span>learned</span></div>
+        </div>
+        <button id="start" class="primary start">▶&nbsp; Start</button>
+        <div class="row split">
+          <button id="startReview">Review only</button>
+          <button id="startNew">New words only</button>
+        </div>
+        <p id="estimate" class="muted small center"></p>
+        <p id="forecast" class="muted small center"></p>
+        <!-- Today: what to do next, in order, so the app never asks "where do I start?" -->
+        <div id="today" class="card today">
+          <div class="today-head">
+            <h2 class="card-title">Today</h2>
+            <button id="openGuide" class="link" type="button">How to use this app</button>
+          </div>
+          <ol id="todaySteps" class="today-steps"></ol>
+        </div>
+        <!-- The course as an Anki deck: shown until hidden on this device. -->
+        <div id="ankiNudge" class="card anki-nudge">
+          <p class="small"><b>Extra review with Anki.</b> This whole course is also an <a href="https://apps.ankiweb.net/" target="_blank" rel="noopener">Anki</a> deck, with the same audio: more practice on your phone or computer, alongside the lessons here. <a href="https://github.com/THEBEST1278/Learn-Lithuanian-Pimsleur-Style/releases/download/anki/Learn-Lithuanian-by-Ear.apkg">Download the deck</a> <span class="muted">(25 MB)</span></p>
+          <button id="ankiNudgeHide" class="link" type="button" aria-label="Hide">✕</button>
+        </div>
+        <script>
+          (() => {
+            const k = 'ankiNudge:Learn-Lithuanian-Pimsleur-Style', el = document.getElementById('ankiNudge');
+            try { if (localStorage.getItem(k)) el.hidden = true; } catch {}
+            document.getElementById('ankiNudgeHide').onclick = () => { el.hidden = true; try { localStorage.setItem(k, '1'); } catch {} };
+          })();
+        </script>
+        <button id="statusChip" class="chip" type="button"></button>
+        <p id="voiceInfo" class="muted small"></p>
+        <p id="offlineNudge" class="muted small center" hidden><span id="offlineNudgeText"></span> <button id="offlineNudgeBtn" class="link">Download for offline</button></p>
+
+        <h2 class="card-title section-title">All words</h2>
+        <div id="wordsHome">
+          <div id="vocabPanel">
+            <input id="vocabSearch" type="search" placeholder="Search words" aria-label="Search words">
+            <div class="row tight">
+              <label class="check"><input id="vocabLearned" type="checkbox"> Learned only</label>
+              <label class="check"><input id="vocabRom" type="checkbox"> Pronunciation guide</label>
+            </div>
+            <div id="vocabList"></div>
+          </div>
+        </div>
+      </div>
+      <div class="pane" data-pane="progress" role="tabpanel" hidden>
+        <div class="card">
+          <h2 class="card-title">Practice</h2>
+          <div id="activity" class="activity"></div>
+          <p id="totals" class="muted small"></p>
+        </div>
+        <div class="card">
+          <h2 class="card-title">Units</h2>
+          <p class="legend small"><i class="mastered"></i> mastered <i class="known"></i> known <i class="learning"></i> learning · ✓ talk lesson done</p>
+          <div id="units"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Talk: Pimsleur-style lessons -->
+    <section id="talk" class="view" hidden>
+      <nav class="seg" role="tablist" aria-label="Talk lessons by level">
+        <button role="tab" data-pane="A1">A1 · Beginner</button>
+        <button role="tab" data-pane="A2">A2 · Elementary</button>
+      </nav>
+      <p class="eyebrow">Talk · <span id="statTalk">0</span> lessons done</p>
+      <h1 class="next-title" id="talkNext"></h1>
+      <p id="talkScene" class="muted"></p>
+      <button id="startTalk" class="primary start">▶&nbsp; Start lesson</button>
+      <p id="talkEstimate" class="muted small center"></p>
+
+      <div class="pane" data-pane="A1" role="tabpanel"><div id="lessonListA1"></div></div>
+      <div class="pane" data-pane="A2" role="tabpanel" hidden><div id="lessonListA2"></div></div>
+    </section>
+
+    <!-- Song: learn lyrics -->
+    <section id="song" class="view" hidden>
+      <h1>Song</h1>
+      <p class="muted small">Learn a song line by line: its key words, each line built from the end, then "what comes next?", then the whole song spoken. Then sing along. These are <i lang="lt">Labas rytas</i>, a chant of greetings, <i lang="lt">Du gaideliai</i>, the folk song every child knows, the national anthem, <i lang="lt">Tautiška giesmė</i>, <i lang="lt">Tyli naktis</i> (Silent Night), and Psalm 23.</p>
+      <label class="check"><input id="songRom" type="checkbox" checked> Show pronunciation guide and meaning</label>
+      <p id="songIntro" class="muted small" hidden>No songs yet.</p>
+      <div id="songList"></div>
+    </section>
+
+    <!-- Sounds: what the letters say, as flashcards with spaced repetition -->
+    <section id="letters" class="view" hidden>
+      <nav class="seg" role="tablist" aria-label="Sounds">
+        <button role="tab" data-pane="learn">Learn</button>
+        <button role="tab" data-pane="sounds">Flashcards</button>
+        <button role="tab" data-pane="tones">Word building</button>
+        <button role="tab" data-pane="read">Read</button>
+        <button role="tab" data-pane="progress">Progress</button>
+      </nav>
+      <div class="pane" data-pane="learn" role="tabpanel">
+        <p class="eyebrow">Sounds · what the letters say</p>
+        <h1 class="next-title" id="lettersNext"></h1>
+        <div class="stats">
+          <div><b id="statLettersDue">0</b><span>reviews due</span></div>
+          <div><b id="statLettersNew">0</b><span>new sounds</span></div>
+          <div><b id="statLettersLearned">0</b><span>learned</span></div>
+        </div>
+        <button id="startLetters" class="primary start">▶&nbsp; Start</button>
+        <div class="row split">
+          <button id="startLettersReview">Review only</button>
+          <button id="startLettersNew">New sounds only</button>
+        </div>
+        <p id="lettersEstimate" class="muted small center"></p>
+        <p id="lettersForecast" class="muted small center"></p>
+        <p class="muted small">Lithuanian is written almost exactly as it is said; you only need to know what the marks do. A <b>tail</b> or a <b>line</b> makes a vowel long: <span lang="lt">ą</span>, <span lang="lt">ę</span>, <span lang="lt">į</span>, <span lang="lt">ų</span>, <span lang="lt">ū</span>; and <span lang="lt">ė</span>, with a dot, is a long ay. A <b>hook</b> softens a letter: <span lang="lt">č</span> is ch, <span lang="lt">š</span> sh, <span lang="lt">ž</span> zh. <span lang="lt">C</span> is ts, <span lang="lt">j</span> is y, and <span lang="lt">y</span> is a long ee. <span lang="lt">Ie</span> and <span lang="lt">uo</span> are one sound each. The marks never show strength; the guide does that, in capitals. Two cards each: <i>How do you say this?</i> for reading, <i>Which letters spell this sound?</i> for writing. Turn on <b>Auto</b> to listen hands-free. <b>Word building</b> shows how words change. <b>Read</b> gives you phrases you already know by ear to read aloud.</p>
+
+        <h2 class="card-title section-title">All the sounds</h2>
+        <div id="lettersHome">
+          <div id="letterPanel">
+            <div id="letterList"></div>
+          </div>
+        </div>
+      </div>
+      <!-- Sounds: flashcards for the sound each letter makes -->
+      <div class="pane" data-pane="sounds" role="tabpanel" hidden>
+        <p class="eyebrow">Sounds · quick cards</p>
+        <h1 class="next-title">Sound flashcards</h1>
+        <button id="startSounds" class="primary start">▶&nbsp; Start</button>
+        <p id="soundStats" class="muted small center"></p>
+        <p class="muted small">A spelling comes up. Say how it sounds, then tap the card to turn it over: you see the sound, hear it in a key word and another word, and rate yourself <b>Again</b> or <b>Got it</b>. Each round brings a few new ones and more of the ones you missed. The letters stand out in each word (the <span lang="lt">č</span> in <span lang="lt">čia</span>) and light up while they are said: tap them or a word to hear it again. The list below has every sound: tap a row to hear it, or press <b>Practise</b> to go through one group.</p>
+        <h2 class="card-title section-title">All sounds</h2>
+        <div id="soundList"></div>
+      </div>
+      <!-- Word building: how prefixes and endings make words from a root (the chart and contrast sets are kept for the engine, empty) -->
+      <div class="pane" data-pane="tones" role="tabpanel" hidden>
+        <p class="eyebrow">Sounds · how words are built</p>
+        <h1 class="next-title">Word building</h1>
+        <p class="small">Lithuanian changes the ends of its words to show what they are doing: <span lang="lt">Vilnius</span> is Vilnius, <span lang="lt">Vilniuje</span> in Vilnius, <span lang="lt">į Vilnių</span> to Vilnius; <span lang="lt">kava</span> is coffee, and <span lang="lt">kavą</span> the coffee you want. Don't learn tables. You already say the most common ones in the phrases you know, and these cards show you the pattern behind them. Two easy ones to start with: <span lang="lt">ne</span> on the front of a verb is not, and <span lang="lt">ar</span> in front of anything makes a question.</p>
+        <button id="startReadTone" class="primary start" hidden>▶&nbsp; Practise</button>
+        <p id="readToneStats" class="muted small center" hidden></p>
+        <div id="toneChart" class="tone-chart" hidden></div>
+        <div id="toneDetail" class="card tone-detail" hidden></div>
+        <div id="toneSets" hidden></div>
+        <h2 class="card-title section-title">The pieces, one by one</h2>
+        <p class="muted small">Tap a word to hear it, or hear a whole card one word after another: each word, then what is made from it.</p>
+        <div id="toneChanges"></div>
+      </div>
+      <!-- Read: phrases already known by ear -->
+      <div class="pane" data-pane="read" role="tabpanel" hidden>
+        <p class="eyebrow">Sounds · reading what you can already say</p>
+        <h1 class="next-title" id="readNext"></h1>
+        <div class="stats">
+          <div><b id="statReadDue">0</b><span>reviews due</span></div>
+          <div><b id="statReadNew">0</b><span>ready to read</span></div>
+          <div><b id="statReadDone">0</b><span>reading</span></div>
+        </div>
+        <button id="startRead" class="primary start">▶&nbsp; Start</button>
+        <p id="readEstimate" class="muted small center"></p>
+        <p class="muted small">You see a phrase you have already learned by ear, in Lithuanian spelling only, without the pronunciation guide. Read it aloud, then pick what it means: the app checks your answer, plays the phrase and lights it up word by word. The shortest phrases come first. What you read correctly comes back after a few days, then weeks; a miss comes back tomorrow.</p>
+        <div id="textsBox" class="card" hidden>
+          <h2 class="card-title">Short texts</h2>
+          <p class="small">Signs, messages and a story made of words from the course. Read one, then answer three questions; at the end you see it with its meaning and can hear all of it.</p>
+          <div id="textList"></div>
+        </div>
+      </div>
+      <div class="pane" data-pane="progress" role="tabpanel" hidden>
+        <div class="card">
+          <h2 class="card-title">Sounds</h2>
+          <p id="letterTotals" class="muted small"></p>
+          <p class="legend small"><i class="mastered"></i> mastered <i class="known"></i> known <i class="learning"></i> learning</p>
+          <div id="letterUnits"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Listen: ear training and new sentences, where the app checks the answer -->
+    <section id="ear" class="view" hidden>
+      <p class="eyebrow">Listen · the app checks every answer</p>
+      <h1>Train your ear</h1>
+      <!-- The course has no phrases that change for the listener: kept for the engine, never shown -->
+      <div class="card" hidden>
+        <h2 class="card-title">To him or to her?</h2>
+        <p class="small">A phrase plays. Is it said to a man or to a woman?</p>
+        <div id="earGenderStats" class="drill-stats"></div>
+        <button id="startEarGender" class="primary wide-btn">▶&nbsp; Start · 15 questions</button>
+      </div>
+      <!-- Thai only (tones): kept for the engine, never shown -->
+      <div class="card" hidden>
+        <h2 class="card-title">Hear the tone</h2>
+        <p class="small">A word plays, in one of the two voices.</p>
+        <div id="earToneStats" class="drill-stats"></div>
+        <button id="startEarTone" class="primary wide-btn">▶&nbsp; Start · 20 questions</button>
+      </div>
+      <div class="card">
+        <h2 class="card-title">Tricky sounds</h2>
+        <p class="small">Words that differ by one sound an English ear easily misses: a short vowel or a long one (<span lang="lt">liga</span>, an illness; <span lang="lt">lyga</span>, a league), s or š (<span lang="lt">musė</span>, a fly; <span lang="lt">mušė</span>, he hit), e or ė (<span lang="lt">meta</span>, he throws; <span lang="lt">mėta</span>, mint), e or ie (<span lang="lt">sena</span>, old; <span lang="lt">siena</span>, a wall), and o or uo (<span lang="lt">kopa</span>, a dune; <span lang="lt">kuopa</span>, a company of soldiers). Which one did you hear?</p>
+        <div id="earSoundStats" class="drill-stats"></div>
+        <button id="startEarSound" class="primary wide-btn">▶&nbsp; Start · 20 questions</button>
+      </div>
+      <div class="card">
+        <h2 class="card-title">New sentences</h2>
+        <p class="small">Sentences you have never heard, built from words you know. Listen, then pick the meaning. They are not in the lessons, so you have to understand them, not remember them.</p>
+        <p id="sentenceStats" class="muted small"></p>
+        <button id="startSentences" class="primary wide-btn">▶&nbsp; Start · 10 sentences</button>
+      </div>
+      <div class="card">
+        <h2 class="card-title">Build the sentence</h2>
+        <p class="small">You see the meaning. Say it out loud, then put the words in order; two of them don't belong. Tap a word to hear it.</p>
+        <p id="sentenceBuildStats" class="muted small"></p>
+        <button id="startSentenceBuild" class="primary wide-btn">▶&nbsp; Start · 8 sentences</button>
+      </div>
+      <div class="card">
+        <h2 class="card-title">Fill in the blank</h2>
+        <p class="small">A sentence with one word missing, and its meaning. Pick the word that fits.</p>
+        <p id="clozeStats" class="muted small"></p>
+        <button id="startCloze" class="primary wide-btn">▶&nbsp; Start · 10 sentences</button>
+      </div>
+      <div class="card">
+        <h2 class="card-title">Write what you hear</h2>
+        <p class="small">Dictation. A sentence plays with nothing on the screen. Put it together word by word; tap the circle to hear it again as often as you like.</p>
+        <p id="dictationStats" class="muted small"></p>
+        <button id="startDictation" class="primary wide-btn">▶&nbsp; Start · 8 sentences</button>
+      </div>
+    </section>
+
+    <!-- More: settings, offline & sync, help -->
+    <section id="more" class="view" hidden>
+      <nav class="seg" role="tablist" aria-label="More">
+        <button role="tab" data-pane="settings">Settings</button>
+        <button role="tab" data-pane="sync">Offline &amp; sync</button>
+        <button role="tab" data-pane="help">Help</button>
+      </nav>
+      <div class="pane" data-pane="settings" role="tabpanel">
+        <div class="card">
+          <h2 class="card-title">Settings</h2>
+          <label class="field">My answers in the voice of
+            <select id="setGender"><option value="male">Jonas</option><option value="female">Rūta</option></select>
+          </label>
+          <label class="field" hidden>I'm talking to
+            <select id="setPartner"><option value="male">A man</option><option value="female">A woman</option></select>
+          </label>
+          <label class="field">Lithuanian voice for words
+            <select id="setVoice">
+              <option value="male">Jonas only</option>
+              <option value="female">Rūta only</option>
+              <option value="both">Both: hear each phrase in both voices</option>
+            </select>
+          </label>
+          <label class="check"><input id="setNative" type="checkbox"> Play native speaker recordings when there is one <span id="nativeCount" class="muted small"></span></label>
+          <label class="field">Lithuanian speaking speed <output id="rateVal"></output>
+            <input id="setRate" type="range" min="0.5" max="1.2" step="0.05">
+          </label>
+          <label class="field">Thinking pause <output id="pauseVal"></output>
+            <input id="setPause" type="range" min="2" max="10" step="1">
+          </label>
+          <label class="check"><input id="setMic" type="checkbox"> Check my answer with the microphone <span id="micNote" class="muted small"></span></label>
+          <label class="check"><input id="setHands" type="checkbox"> Auto mode for words: mark every card OK and keep going</label>
+          <label class="check"><input id="setFollow" type="checkbox"> Follow along: show the Lithuanian and the pronunciation guide as they're spoken, word by word</label>
+          <label class="check"><input id="setPeek" type="checkbox"> Show pronunciation guide during sessions</label>
+          <div class="row">
+            <button id="testVoice">Test voice</button>
+          </div>
+        </div>
+        <div class="card">
+          <h2 class="card-title">Learner</h2>
+          <div class="row">
+            <button id="importBtn">Restore from a file</button>
+            <input id="importFile" type="file" accept="application/json,.json" hidden>
+          </div>
+          <div class="row">
+            <button id="switchUser" class="ghost">Switch learner</button>
+            <button id="reset" class="ghost danger">Reset progress</button>
+          </div>
+        </div>
+      </div>
+      <div class="pane" data-pane="sync" role="tabpanel" hidden>
+        <div class="card">
+          <h2 class="card-title">This device</h2>
+          <div class="row">
+            <button id="installBtn" class="primary" hidden>Install app</button>
+            <button id="offlineBtn" hidden>Download for offline</button>
+          </div>
+          <p id="offlineStatus" class="muted small"></p>
+          <p id="installHint" class="muted small" hidden>To install, open the browser menu (⋮) and choose <b>Install app</b> or <b>Add to Home screen</b>.</p>
+        </div>
+        <div class="card">
+          <h2 class="card-title">Your link</h2>
+          <p class="small">Open your personal link on any device to be you there. Your progress syncs live between all of them, nothing to set up.</p>
+          <p class="my-link"><a id="myLink" target="_blank" rel="noopener"></a></p>
+          <div class="row">
+            <button id="copyLink">Copy</button>
+            <button id="qrLink">Show QR code</button>
+            <button id="syncBtn">Sync now</button>
+          </div>
+          <div id="myQR" class="qr" hidden></div>
+          <p id="syncStatus" class="muted small"></p>
+        </div>
+        <details class="card">
+          <summary class="card-title">Backup file</summary>
+          <p class="small">Your progress is already synced. A file is a spare copy, or a way to move progress to a different name.</p>
+          <div class="row">
+            <button id="exportBtn">Back up now</button>
+          </div>
+          <div id="backupHelp" class="small" hidden>
+            <p><b>Saved <span id="backupFile"></span></b> to your Downloads.</p>
+          </div>
+        </details>
+      </div>
+      <div class="pane" data-pane="help" role="tabpanel" hidden>
+        <div class="card">
+          <h2 class="card-title">How to use this app</h2>
+          <p class="small">Every day press <b>Start</b> on Words (about 15 minutes). After each unit, do its <b>Talk</b> lesson. From week two add five minutes of <b>Sounds</b>. Use <b>Listen</b> when you have spare minutes. The <b>Today</b> card on Words always says what's next.</p>
+          <button id="openGuide2" type="button">Show the short guide</button>
+        </div>
+        <div class="card">
+          <h2 class="card-title">Anki deck</h2>
+          <p class="small">Want extra review between lessons? Every phrase, conversation line, new sentence, word family and sound in this course is also an <a href="https://apps.ankiweb.net/" target="_blank" rel="noopener">Anki</a> deck, with subdecks for each unit and the same recordings. Each phrase has two cards: English to Lithuanian, and Lithuanian to English. When you download a newer deck, importing it updates your cards and keeps your progress.</p>
+          <p class="small"><a href="https://github.com/THEBEST1278/Learn-Lithuanian-Pimsleur-Style/releases/download/anki/Learn-Lithuanian-by-Ear.apkg">Download the Anki deck</a> (about 25 MB)</p>
+        </div>
+        <div class="card">
+          <h2 class="card-title">How it works</h2>
+          <p class="small"><b>Words</b> is audio flashcards with spaced repetition. Every phrase has two cards: <i>What does this mean?</i> trains your ear, <i>How do you say…?</i> trains your mouth. Each card comes back just before you'd forget it. Rate it Again, Good or Easy; <b>Auto</b> hides the buttons, marks everything OK and keeps going. <b>I know this</b> skips a phrase for a week. <b>Learn</b> next to a unit in the list starts that unit now (and the daily Start carries on with it); <b>Replay</b> runs a finished unit again as practice, without changing when its words come back.</p>
+          <p class="small"><b>Sounds</b> teaches what the letters say: the short vowels and the long ones, <span lang="lt">ie</span> and <span lang="lt">uo</span>, the letters with a hook, and the strong syllable that moves. <b>Sounds › Word building</b> shows how words change. <b>Sounds › Flashcards</b> is quick cards for the sounds. <b>Sounds › Read</b> shows phrases you already know by ear, in Lithuanian spelling, to read aloud.</p>
+          <p class="small"><b>Listen</b> is practice the app marks for you. <i>Tricky sounds</i> plays one of two or three words that differ by a single sound, or are easy to mix up. <i>New sentences</i> plays a sentence you have never heard, made from words you know, and asks what it means. The same sentences come back in three more drills: <i>Build the sentence</i> gives you the meaning and you put the words in order, <i>Fill in the blank</i> asks for the missing word, and <i>Write what you hear</i> is dictation.</p>
+          <p class="small"><b>Words › Families</b> shows families of words that share a piece: <span lang="lt">kalba</span>, a language, in <span lang="lt">kalbu</span>, I speak, and <span lang="lt">pasikalbėkim</span>, let's chat; <span lang="lt">senas</span>, old, and <span lang="lt">miestas</span>, a town, in <span lang="lt">senamiestis</span>, the old town.</p>
+          <p class="small"><b>Song</b> teaches a song line by line, by ear, then links to it sung. A song's key words also join Words.</p>
+          <p class="small"><b>Talk</b> is a Pimsleur-style lesson for each unit, about 20–30 minutes, no buttons needed:</p>
+          <ol class="small">
+            <li><b>Opening conversation</b> between Jonas and Rūta at natural speed. Just listen.</li>
+            <li><b>Breakdown and reverse building.</b> Each line is explained and built from its last piece backwards, so the rhythm comes out right.</li>
+            <li><b>Anticipation.</b> You're asked to say a line or its meaning before you hear the answer. Use the pause.</li>
+            <li><b>Graduated recall.</b> Lines come back at growing intervals through the lesson, and a few from the previous lesson return at the start of the next.</li>
+            <li><b>Closing conversation</b> at natural speed. Notice how much more you catch.</li>
+          </ol>
+          <h3 class="card-title" style="margin-top:12px">Learning Lithuanian fast</h3>
+          <ul class="small">
+            <li><b>The marks change the sound, not the strength.</b> <span lang="lt">Š</span> is sh and <span lang="lt">ū</span> is a long oo, strong or not. Learn those few letters in the first week and you can read anything aloud.</li>
+            <li><b>Follow the capitals.</b> The strong syllable can stand anywhere, and it moves: A-choo, pra-SHOW, <span lang="lt">namas</span> NA-mas, a house, but <span lang="lt">namai</span> na-MIGH, houses. Don't look for a rule; copy the voice.</li>
+            <li><b>Always out loud.</b> Whispering or thinking the answer doesn't build the mouth memory you'll need.</li>
+            <li><b>Learn the whole phrase, not the ending.</b> <span lang="lt">Londone</span>, <span lang="lt">iš Kauno</span>, <span lang="lt">su pienu</span>: say them as they are. The patterns become clear by themselves, and <b>Word building</b> explains them when you are curious.</li>
+            <li><b>Mind the two yous.</b> With people you don't know, <span lang="lt">jūs</span>: <span lang="lt">Kaip laikotės?</span> With friends and children, <span lang="lt">tu</span>: <span lang="lt">Kaip laikaisi?</span> Each phrase says which one it is. Start polite: people will tell you when to switch.</li>
+            <li><b>Ears before mouth.</b> Understanding comes first; that's why the meaning card comes before the speaking card. Do <i>Tricky sounds</i> a few minutes every day.</li>
+            <li><b>15 minutes every day</b> beats 2 hours on Sunday. Keep the streak.</li>
+            <li><b>Use it immediately.</b> Say today's phrases to a Lithuanian speaker, a friend, or yourself in the mirror.</li>
+          </ul>
+          <h3 class="card-title" style="margin-top:12px">The voices</h3>
+          <p class="small">The voices are Microsoft's Lithuanian computer voices, Leonas (Jonas here) and Ona (Rūta). They are clear and natural, but they are not people, and now and then they say a word oddly. Recordings by Lithuanian speakers replace them phrase by phrase as they come in: turn on <b>Play native speaker recordings</b> in Settings.</p>
+          <p class="muted small">Keys: <kbd>1</kbd> Again · <kbd>2</kbd> Good · <kbd>3</kbd> Easy · <kbd>N</kbd> next · <kbd>K</kbd> know it · <kbd>A</kbd> auto · <kbd>V</kbd> voice · <kbd>R</kbd> replay · <kbd>⇧R</kbd> slow · <kbd>Space</kbd> pause · <kbd>Esc</kbd> end</p>
+        </div>
+        <p class="center small muted"><span id="appVersion"></span> · <button id="checkUpdate" class="link">Check for updates</button> <span id="updateStatus"></span></p>
+      </div>
+    </section>
+
+    <!-- Session (shared by Words and Talk) -->
+    <section id="session" class="view" hidden>
+      <div class="session-bar">
+        <button id="stop" class="icon" aria-label="End session" title="End session (Esc)">✕</button>
+        <div class="progress" aria-hidden="true"><div id="bar"></div></div>
+        <button id="autoBtn" class="icon wide" title="Auto: mark everything OK and keep going (A)" aria-pressed="false">Auto</button>
+        <button id="voiceBtn" class="icon wide" title="Switch voice (V)">Voice</button>
+        <button id="pause" class="icon" aria-label="Pause" title="Pause (Space)">⏸</button>
+      </div>
+      <p id="unit" class="muted small center"></p>
+      <div class="stage">
+        <div id="orb" data-stage="listen" aria-live="polite">
+          <span class="icon" aria-hidden="true"></span>
+          <span id="orbLabel">Listen</span>
+        </div>
+        <div id="glyph" class="glyph" data-stage="listen" hidden>
+          <span id="glyphText" class="char" lang="lt"></span>
+          <span id="glyphLabel" class="label">Listen</span>
+        </div>
+        <p id="prompt" class="prompt follow"></p>
+        <div id="lyric" class="lyric follow" hidden>
+          <p id="lyricTh" class="lyric-th" lang="lt"></p>
+          <p id="lyricRom" class="lyric-rom"></p>
+        </div>
+        <p id="peek" class="peek"></p>
+        <p id="readText" class="read-text" lang="lt" hidden></p>
+        <div id="reveal" class="reveal" hidden></div>
+        <p id="feedback" class="feedback" aria-live="polite"></p>
+        <div id="choices" class="choices" hidden></div>
+        <p class="links">
+          <button id="knowLink" class="link">I know this</button>
+          <button id="replay" class="link">Replay</button>
+          <button id="replaySlow" class="link" aria-label="Replay slowly">🐢 Slow</button>
+          <button id="nextLink" class="link">Next ▸</button>
+          <button id="pauseLink" class="link phone-only">⏸ Pause</button>
+        </p>
+        <p id="count" class="muted small center"></p>
+      </div>
+      <div id="grades" class="bottombar grades" hidden>
+        <button data-grade="again">Again</button>
+        <button data-grade="good" class="primary">Good</button>
+        <button data-grade="easy">Easy</button>
+      </div>
+      <details id="sessionWordsBox" class="card">
+        <summary id="sessionWordsTitle">Word list</summary>
+        <div id="sessionWords"></div>
+      </details>
+    </section>
+  </main>
+
+  <!-- Sound card: one sound from the list, enlarged, with its details -->
+  <div id="letterCard" class="sheet follow" hidden>
+    <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="cardName">
+      <button id="cardClose" class="icon sheet-close" aria-label="Close">✕</button>
+      <div class="card-glyph-wrap"><span id="cardGlyph" class="card-glyph" lang="lt"></span></div>
+      <p id="cardName" class="card-name"></p>
+      <p id="cardDesc" class="muted"></p>
+      <p id="cardExample" class="card-example" hidden></p>
+      <div id="cardTones" class="card-tones" hidden></div>
+      <div class="row">
+        <button id="cardPrev" class="icon" aria-label="Previous sound">‹</button>
+        <button id="cardPlay" class="primary grow">▶&nbsp; Play</button>
+        <button id="cardNext" class="icon" aria-label="Next sound">›</button>
+      </div>
+    </div>
+  </div>
+
+  <nav id="tabbar" class="tabbar" hidden>
+    <button data-tab="words"><span aria-hidden="true">≡</span>Words</button>
+    <button data-tab="talk"><span aria-hidden="true">❝</span>Talk</button>
+    <button data-tab="ear"><span aria-hidden="true">∿</span>Listen</button>
+    <button data-tab="song"><span aria-hidden="true">♪</span>Song</button>
+    <button data-tab="letters"><span aria-hidden="true" class="tab-tone">é</span>Sounds</button>
+    <button data-tab="more"><span aria-hidden="true">⋯</span>More</button>
+  </nav>
+  <!-- How to use: shown once after setup, and from Words (How to use this app) and More › Help -->
+  <div id="guide" class="sheet" hidden>
+    <div class="sheet-card guide-card" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+      <button id="guideClose" class="icon sheet-close" aria-label="Close">✕</button>
+      <p class="eyebrow">How to use this app</p>
+      <h2 id="guideTitle">Fifteen minutes a day, out loud</h2>
+      <ol class="guide-steps">
+        <li><b>Every day: Words.</b> Press <b>Start</b>. You hear a phrase, say it out loud, then rate how it went. Each phrase comes back just before you'd forget it. About 15 minutes.</li>
+        <li><b>After each unit: Talk.</b> Once you've learned a unit's words, its Talk lesson puts them in a real conversation. 20 to 30 minutes, no buttons needed: good for a walk or a drive.</li>
+        <li><b>From week two: sounds.</b> Five minutes a day of the <b>Sounds</b> tab, for the letters that surprise, and of <b>Listen › Tricky sounds</b>, so your ear catches small differences.</li>
+        <li><b>When you have spare minutes: Listen.</b> Quick practice the app marks for you.</li>
+      </ol>
+      <p class="small">That's all you need. Word families, Progress and Settings are there when you're curious. The <b>Today</b> card on Words always says what to do next.</p>
+      <p class="small muted">Say everything out loud, even when you're not sure. Mistakes are how it sticks.</p>
+      <button id="guideDone" class="primary wide-btn">Got it</button>
+    </div>
+  </div>
+
+  <!-- Word card: a tapped word's meaning and where it comes from (app/etymology.js) -->
+  <div id="wordCard" class="word-card" role="dialog" aria-label="About this word" hidden>
+    <button id="wordCardClose" class="icon wc-close" aria-label="Close">✕</button>
+    <div id="wordCardBody"></div>
+  </div>
+
+  <script src="app/lang.js?v=2"></script>
+  <script src="app/course.js?v=2"></script>
+  <script src="app/dialogues.js?v=2"></script>
+  <script src="app/songs.js?v=2"></script>
+  <script src="app/letters.js?v=2"></script>
+  <script src="app/audio-manifest.js?v=2"></script>
+  <script src="app/audio-timing.js?v=2"></script>
+  <script src="app/audio-fixed.js?v=2"></script>
+  <script src="app/native-audio.js?v=2"></script>
+  <script src="app/etymology.js?v=2"></script>
+  <script src="app/lexicon.js?v=2"></script>
+  <script src="app/tones.js?v=2"></script>
+  <script src="app/drills.js?v=2"></script>
+  <script src="app/texts.js?v=2"></script>
+  <script src="app/app.js?v=2"></script>
+</body>
+</html>

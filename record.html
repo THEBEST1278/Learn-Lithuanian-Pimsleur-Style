@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Record phrases</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#c2410c">
+  <link rel="icon" href="app/icons/icon-192.png">
+  <style>
+    :root {
+      --bg: #f6f7fa; --surface: #fff; --surface-2: #e9eef8; --text: #121a2b; --muted: #55607a;
+      --border: #d5dcea; --accent: #c2410c; --accent-text: #ffffff; --ok: #1e7a4c; --rec: #ce1126;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #0b0f1e; --surface: #141a30; --surface-2: #1c2440; --text: #f1f3fa; --muted: #a6aec6;
+        --border: #2a3352; --accent: #ffa766; --accent-text: #2a1206; --ok: #5fd3a0; --rec: #ff4d64;
+      }
+    }
+    * { box-sizing: border-box; }
+    body::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: 5px; background: linear-gradient(180deg, #ff9933 0 33.4%, #ffffff 33.4% 66.7%, #138808 66.7%); box-shadow: 0 1px 0 var(--border); }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    main { max-width: 560px; margin: 0 auto; padding: 16px 16px 40px; }
+    h1 { font-size: 1.3rem; margin: 4px 0 2px; }
+    .muted { color: var(--muted); }
+    .small { font-size: .88rem; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    select, button { font: inherit; color: inherit; }
+    select { padding: 8px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); max-width: 100%; }
+    button { border: 1px solid var(--border); background: var(--surface); border-radius: 12px; padding: 10px 14px; cursor: pointer; }
+    button:disabled { opacity: .45; cursor: default; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 18px; margin: 14px 0; }
+    .section { font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+    .phrase { font-size: 1.9rem; font-weight: 650; margin: 8px 0 4px; line-height: 1.2; }
+    .rom { color: var(--muted); }
+    .en { margin-top: 6px; }
+    .file { font-family: ui-monospace, monospace; font-size: .8rem; color: var(--muted); margin-top: 8px; }
+    .rec { width: 100%; padding: 20px; font-size: 1.15rem; font-weight: 650; border: none; background: var(--rec); color: #fff; border-radius: 16px; margin-top: 4px; }
+    .rec.on { animation: pulse 1s infinite; }
+    @keyframes pulse { 50% { opacity: .7; } }
+    .keep { background: var(--ok); color: #fff; border: none; font-weight: 600; }
+    .primary { background: var(--accent); color: var(--accent-text); border: none; font-weight: 600; }
+    .grow { flex: 1; }
+    .bar { height: 8px; background: var(--surface-2); border-radius: 4px; overflow: hidden; margin: 6px 0; }
+    .bar > div { height: 100%; background: var(--ok); width: 0; }
+    .got { color: var(--ok); font-weight: 600; }
+    .err { color: var(--rec); }
+    details { margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="small"><a href="./">← Back to the app</a></p>
+    <h1>Record phrases</h1>
+    <p class="muted small">For native speakers. Each phrase comes up: tap <b>Record</b>, say it the way you would in real life, tap <b>Stop</b>, then <b>Keep</b>. Every recording is named for you and stays on this device until you download it, even if you close the page. Use the same browser each time.</p>
+
+    <div class="row">
+      <label class="small">Voice <select id="voice"><option value="male">Man (Jonas's voice)</option><option value="female">Woman (Rūta's voice)</option></select></label>
+      <label class="small grow">Go to <select id="section"></select></label>
+    </div>
+    <div class="bar"><div id="barFill"></div></div>
+    <p id="progress" class="small muted"></p>
+
+    <div class="card" id="card">
+      <div class="section" id="secTitle"></div>
+      <div class="phrase" id="text" lang="hi"></div>
+      <div class="rom" id="rom"></div>
+      <div class="en" id="en"></div>
+      <div class="file" id="file"></div>
+    </div>
+
+    <button id="rec" class="rec">● Record</button>
+    <div class="row" style="margin-top:10px">
+      <button id="play" disabled>▶ Play mine</button>
+      <button id="hear">▶ Computer voice</button>
+      <span id="state" class="small"></span>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button id="prev">← Back</button>
+      <button id="skip">Skip</button>
+      <button id="keep" class="keep grow" disabled>✓ Keep and next</button>
+    </div>
+    <p id="err" class="err small"></p>
+
+    <div class="card">
+      <b>Send your recordings</b>
+      <p class="small muted" id="saved"></p>
+      <div class="row">
+        <button id="download" class="primary">Download all as a .zip</button>
+        <button id="clear">Delete downloaded ones from this device</button>
+      </div>
+      <p class="small muted">Then upload the .zip to the repository on GitHub, in the folder <code>recordings/male</code> (or <code>recordings/female</code>). The site adds them by itself a few minutes later. Full steps: <a href="https://github.com/THEBEST1278/Learn-Lithuanian-Pimsleur-Style/blob/main/docs/RECORDING-GUIDE.md">the recording guide</a>.</p>
+    </div>
+  </main>
+
+  <script src="app/recording-list.js"></script>
+  <script src="app/native-audio.js"></script>
+  <script>
+  (() => {
+    const $ = id => document.getElementById(id);
+    const LIST = window.RECORDING_LIST || { male: [], female: [] };
+    const NATIVE = window.NATIVE_AUDIO || {};
+    const store = (() => { try { return window.localStorage; } catch { return null; } })();
+    const get = (k, d) => { try { return store?.getItem(k) ?? d; } catch { return d; } };
+    const set = (k, v) => { try { store?.setItem(k, v); } catch {} };
+
+    // ---- IndexedDB: kept recordings, key "<voice>:<id>" -> { blob, type, downloaded }
+    let db = null;
+    const dbReady = new Promise(res => {
+      try {
+        const r = indexedDB.open('lithuanian-recordings', 1);
+        r.onupgradeneeded = () => r.result.createObjectStore('rec');
+        r.onsuccess = () => { db = r.result; res(); };
+        r.onerror = () => res();
+      } catch { res(); }
+    });
+    const tx = (mode, fn) => new Promise((res, rej) => {
+      if (!db) return rej(new Error('no storage'));
+      const t = db.transaction('rec', mode); const st = t.objectStore('rec');
+      const out = fn(st); t.oncomplete = () => res(out?.result); t.onerror = () => rej(t.error);
+    });
+    const keys = new Set();
+    async function loadKeys() {
+      keys.clear();
+      if (!db) return;
+      const all = await tx('readonly', st => st.getAllKeys());
+      for (const k of all || []) keys.add(k);
+    }
+
+    // ---- the list
+    let voice = get('rec.voice', 'male');
+    let flat = [];
+    function build() {
+      flat = [];
+      LIST[voice].forEach((s, si) => s.rows.forEach(r => flat.push({ si, title: s.title, id: r[0], text: r[1], rom: r[2], en: r[3] })));
+      const sel = $('section'); sel.innerHTML = '';
+      let n = 0;
+      LIST[voice].forEach((s, si) => { const o = document.createElement('option'); o.value = n; o.textContent = s.title; sel.append(o); n += s.rows.length; });
+    }
+    const tag = () => voice[0];
+    const inApp = p => !!NATIVE[p.id]?.[tag()];
+    const kept = p => keys.has(`${voice}:${p.id}`);
+    const done = p => inApp(p) || kept(p);
+
+    let i = 0;
+    function show() {
+      const p = flat[i]; if (!p) return;
+      dropRecording();
+      $('secTitle').textContent = `${p.title} · ${i + 1} of ${flat.length}`;
+      $('text').textContent = p.text; $('rom').textContent = p.rom; $('en').textContent = p.en;
+      $('file').innerHTML = `file name ${p.id}` + (inApp(p) ? ' · <span class="got">already in the app</span>' : kept(p) ? ' · <span class="got">kept on this device</span>' : '');
+      let si = 0; for (const o of $('section').options) if (+o.value <= i) si = o.index; $('section').selectedIndex = si;
+      clip = null; $('play').disabled = true; $('keep').disabled = true; $('state').textContent = ''; $('err').textContent = '';
+      if (kept(p)) tx('readonly', st => st.get(`${voice}:${p.id}`)).then(v => { if (v && flat[i] === p) { clip = v; $('play').disabled = false; } }).catch(() => {});
+      set('rec.pos.' + voice, i);
+      const d = flat.filter(done).length;
+      $('barFill').style.width = (100 * d / Math.max(1, flat.length)) + '%';
+      $('progress').textContent = `${d} of ${flat.length} recorded (${flat.filter(inApp).length} in the app, ${flat.filter(kept).length} on this device)`;
+      $('saved').textContent = `${flat.filter(kept).length} recordings kept on this device for the ${voice} voice.`;
+    }
+    function nextUndone(from) { for (let j = from; j < flat.length; j++) if (!done(flat[j])) return j; return Math.min(from, flat.length - 1); }
+
+    // ---- recording
+    let stream = null, rec = null, chunks = [], clip = null;
+    const types = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm', 'audio/ogg'];
+    const mime = () => types.find(t => window.MediaRecorder?.isTypeSupported?.(t)) || '';
+    const ext = t => /mp4|m4a|aac/.test(t) ? 'm4a' : /ogg/.test(t) ? 'ogg' : /wav/.test(t) ? 'wav' : 'webm';
+    // Moving to another phrase while recording: that take is thrown away, not kept under the wrong phrase.
+    function dropRecording() {
+      if (rec && rec.state === 'recording') { rec.onstop = null; rec.stop(); }
+      $('rec').textContent = '● Record'; $('rec').classList.remove('on');
+    }
+    async function start() {
+      try {
+        stream = stream || await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: true, autoGainControl: true } });
+      } catch (e) { $('err').textContent = 'The microphone is blocked. Allow it for this site in the browser settings, then reload.'; return; }
+      chunks = [];
+      const m = mime();
+      rec = new MediaRecorder(stream, m ? { mimeType: m } : undefined);
+      rec.ondataavailable = e => e.data.size && chunks.push(e.data);
+      rec.onstop = () => {
+        const type = rec.mimeType || m || 'audio/webm';
+        clip = { blob: new Blob(chunks, { type }), type, downloaded: false };
+        $('play').disabled = false; $('keep').disabled = false; $('state').textContent = 'Listen back, then Keep or record again.';
+        $('rec').textContent = '● Record again'; $('rec').classList.remove('on');
+      };
+      rec.start();
+      $('keep').disabled = true;
+      $('rec').textContent = '■ Stop'; $('rec').classList.add('on'); $('state').textContent = 'Recording…';
+    }
+    $('rec').onclick = () => rec && rec.state === 'recording' ? rec.stop() : start();
+    let audio = null;
+    const playUrl = url => { audio?.pause(); audio = new Audio(url); audio.play().catch(() => {}); };
+    $('play').onclick = () => clip && playUrl(URL.createObjectURL(clip.blob));
+    $('hear').onclick = () => playUrl(`audio/${voice}/${flat[i].id}.mp3`);
+    $('keep').onclick = async () => {
+      const p = flat[i];
+      try { await tx('readwrite', st => st.put(clip, `${voice}:${p.id}`)); keys.add(`${voice}:${p.id}`); }
+      catch { $('err').textContent = 'Could not save on this device (private browsing?). Download now so nothing is lost.'; return; }
+      $('rec').textContent = '● Record';
+      i = nextUndone(i + 1); show();
+    };
+    $('skip').onclick = () => { $('rec').textContent = '● Record'; i = nextUndone(i + 1); show(); };
+    $('prev').onclick = () => { $('rec').textContent = '● Record'; i = Math.max(0, i - 1); show(); };
+    $('section').onchange = e => { i = +e.target.value; show(); };
+    $('voice').onchange = e => { voice = e.target.value; set('rec.voice', voice); build(); i = Math.min(+get('rec.pos.' + voice, 0) || 0, flat.length - 1); i = done(flat[i]) ? nextUndone(i) : i; show(); };
+    document.addEventListener('keydown', e => { if (e.code === 'Space' && e.target === document.body) { e.preventDefault(); $('rec').click(); } });
+
+    // ---- zip (stored, no compression: audio is already compressed)
+    const crcTable = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+    const crc32 = b => { let c = 0xFFFFFFFF; for (let k = 0; k < b.length; k++) c = crcTable[(c ^ b[k]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+    async function zip(files) {
+      const enc = new TextEncoder(); const parts = []; const central = []; let off = 0;
+      for (const f of files) {
+        const data = new Uint8Array(await f.blob.arrayBuffer()); const name = enc.encode(f.name); const crc = crc32(data);
+        const h = new DataView(new ArrayBuffer(30));
+        h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint32(14, crc, true);
+        h.setUint32(18, data.length, true); h.setUint32(22, data.length, true); h.setUint16(26, name.length, true);
+        parts.push(h, name, data);
+        const c = new DataView(new ArrayBuffer(46));
+        c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint32(16, crc, true);
+        c.setUint32(20, data.length, true); c.setUint32(24, data.length, true); c.setUint16(28, name.length, true); c.setUint32(42, off, true);
+        central.push(c, name);
+        off += 30 + name.length + data.length;
+      }
+      const size = central.reduce((n, x) => n + x.byteLength, 0);
+      const e = new DataView(new ArrayBuffer(22));
+      e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true);
+      e.setUint32(12, size, true); e.setUint32(16, off, true);
+      return new Blob([...parts, ...central, e], { type: 'application/zip' });
+    }
+    $('download').onclick = async () => {
+      const mine = [...keys].filter(k => k.startsWith(voice + ':'));
+      if (!mine.length) { $('err').textContent = 'Nothing recorded yet for this voice.'; return; }
+      const files = [];
+      for (const k of mine) { const v = await tx('readonly', st => st.get(k)); if (v) files.push({ name: `${k.split(':')[1]}.${ext(v.type)}`, blob: v.blob }); }
+      const blob = await zip(files);
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+      a.download = `recordings-${voice}-${new Date().toISOString().slice(0, 10)}.zip`; document.body.append(a); a.click(); a.remove();
+      for (const k of mine) { const v = await tx('readonly', st => st.get(k)); if (v) { v.downloaded = true; await tx('readwrite', st => st.put(v, k)); } }
+      $('saved').textContent = `Downloaded ${files.length} recordings. Upload the .zip to recordings/${voice} on GitHub.`;
+    };
+    $('clear').onclick = async () => {
+      if (!confirm('Delete the recordings you already downloaded from this device? Only do this after the .zip is uploaded.')) return;
+      const mine = [...keys].filter(k => k.startsWith(voice + ':')); let n = 0;
+      for (const k of mine) { const v = await tx('readonly', st => st.get(k)); if (v?.downloaded) { await tx('readwrite', st => st.delete(k)); keys.delete(k); n++; } }
+      show(); $('saved').textContent = `Deleted ${n} downloaded recordings from this device.`;
+    };
+
+    (async () => {
+      await dbReady; await loadKeys().catch(() => {});
+      if (!db) $('err').textContent = 'This browser cannot keep recordings (private browsing?). Download after each session.';
+      if (!window.MediaRecorder) $('err').textContent = 'This browser cannot record. Use Chrome or Safari on a phone or computer.';
+      $('voice').value = voice; build();
+      i = Math.min(+get('rec.pos.' + voice, 0) || 0, Math.max(0, flat.length - 1));
+      if (flat[i] && done(flat[i])) i = nextUndone(i);
+      show();
+    })();
+  })();
+  </script>
+</body>
+</html>

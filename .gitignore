@@ -1,0 +1,7 @@
+.claude/
+_site/
+.jekyll-cache/
+__pycache__/
+worker/node_modules/
+.anki-media/
+*.apkg

@@ -1,0 +1,54 @@
+# Adds native speaker recordings to the app.
+# Upload recordings (a .zip from record.html, or single files named <file name>.<ext>) to
+# recordings/male or recordings/female on main. This job converts them, adds them to the app,
+# updates the recording lists, bumps the version and removes the uploaded files.
+name: Add recordings
+
+on:
+  push:
+    branches: [main]
+    paths: ['recordings/**']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: add-recordings
+  cancel-in-progress: false
+
+jobs:
+  add:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install ffmpeg
+        run: sudo apt-get update -q && sudo apt-get install -y -q ffmpeg
+      - name: Add the recordings
+        run: |
+          set -e
+          BY=$(head -n 1 recordings/credit.txt 2>/dev/null | tr -d '\r')
+          BY=${BY:-native speaker}
+          for voice in male female; do
+            dir="recordings/$voice"
+            [ -d "$dir" ] || continue
+            tmp=$(mktemp -d)
+            find "$dir" -type f -iname '*.zip' -exec unzip -o -j -q {} -d "$tmp" \;
+            find "$dir" -type f ! -iname '*.zip' ! -name '.gitkeep' -exec cp {} "$tmp" \;
+            if [ -n "$(ls -A "$tmp")" ]; then
+              echo "== $voice"
+              python3 tools/add_native.py --voice "$voice" --by "$BY" --replace "$tmp"
+            fi
+            find "$dir" -type f ! -name '.gitkeep' -delete
+          done
+          node tools/recording_list.js
+          sh tools/bump.sh
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet && exit 0
+          git commit -m "Add native recordings"
+          git pull --rebase -q origin main
+          git push
