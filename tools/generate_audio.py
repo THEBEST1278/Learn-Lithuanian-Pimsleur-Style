@@ -30,7 +30,9 @@ VOICES = {'male': 'lt-LT-LeonasNeural', 'female': 'lt-LT-OnaNeural'}
 RATE = '-10%'  # the app compensates with playbackRate, see THAI_BASE_RATE in app.js
 PROXY = os.environ.get('HTTPS_PROXY') or os.environ.get('https_proxy') or None
 LETTERS = ru.LETTERS  # Lithuanian letters, vowel marks and the hyphen (app/lang.js: notLetters)
-SAY = {}
+# Words and short phrases that one voice says unclearly on their own, and the punctuation that makes that voice say them well
+# (picked by comparing several takes with a speech recognizer): {"female": {"nori": "nori,"}}.
+TAKES = json.loads((ROOT / 'tools' / 'takes.json').read_text(encoding='utf-8'))
 
 
 TIMING_FILE = ROOT / 'app' / 'audio-timing.js'
@@ -158,7 +160,7 @@ async def generate(sem, voice, folder, text, failures, timing):
                 audio, bounds = bytearray(), []
                 # A few single words come back silent from one voice; a full stop after them fixes it.
                 say = text + '.' if attempt >= 2 else text
-                spoken = ru.tts(SAY.get(say, say))
+                spoken = ru.tts(TAKES.get(folder, {}).get(say, say))
                 async for chunk in edge_tts.Communicate(spoken, voice, rate=RATE, boundary='WordBoundary', proxy=PROXY).stream():
                     if chunk['type'] == 'audio':
                         audio += chunk['data']
@@ -166,7 +168,7 @@ async def generate(sem, voice, folder, text, failures, timing):
                         bounds.append(chunk)
                 if not have_audio:
                     out.write_bytes(bytes(audio))
-                slot[tag] = word_timing(spoken[:len(text)] if len(spoken) >= len(text) else text, bounds)
+                slot[tag] = ru.on_screen(text, word_timing(spoken if spoken != say else text, bounds))
                 print(f'{folder:6} {"timing " if have_audio else ""}{text}')
                 PROGRESS['n'] += 1
                 if PROGRESS['n'] % 200 == 0:  # save as it goes, so a stopped run loses little

@@ -51,4 +51,7 @@ These are the phrases the author is least sure of:
 | *ė* in the guide | *ay*: right for a learner? |
 | `labas` (song) | The chant is our own: does it sound natural? |
 | `tyli` (song) | The first line is the one people sing; the second is our own simple words. |
+| *Joninės* in the guide | *yoh-NI-nays*: both computer voices stress the first syllable. Which one is right? |
+| *Užupyje* in the guide | *U-zhu-pee-yeh*: or is the second syllable the strong one? |
+| the computer voices: strong syllable | These words may be stressed on another syllable than the guide says (measured from the sound, so some are false alarms). Listen and compare: *kambaryje, eini, juoda, Rūta, biure, nusiauti, alkanas, Neringa, sriuba, puiku, ateinu, išeinu, audra, tiesa, didvyris, devyni, Kaune, baltus, netiesa, ilga, kavai, nauja, Bibliją, teisi* |
 | `psalme` | Psalm 23 is in our own simple words, not from one printed Bible. |

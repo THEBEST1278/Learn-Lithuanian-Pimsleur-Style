@@ -15,9 +15,25 @@ def lower(s):
     return s.lower()
 
 
+# Lithuanian is read as written, except these: the voices read the capitals letter by letter (WC in English),
+# and wifi as "vifi". Accent marks don't help with the strong syllable: the voices take them for foreign letters.
+SPOKEN = {'WC': 'vėcė', 'SIM': 'sim', 'wifi': 'vaifai'}
+
+
 def tts(text):
-    """The text as the voice is given it (Lithuanian is read as written)."""
-    return text
+    """The text as the voice is given it."""
+    return WORD_RE.sub(lambda m: SPOKEN.get(m[0], m[0]), text)
+
+
+def on_screen(text, timing):
+    """Timing of a text said with SPOKEN words, with the word ends (every third of four numbers) of the text on screen."""
+    ends = sorted(word_ends(text))
+    if len(timing) == 4 * len(ends) + 4:  # a comma of tools/takes.json timed as a word of its own
+        timing = timing[:-4]
+    if tts(text) != text and len(timing) == 4 * len(ends):
+        for i, end in enumerate(ends):
+            timing[4 * i + 2] = end
+    return timing
 
 
 def word_ends(text):
